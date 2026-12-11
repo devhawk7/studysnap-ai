@@ -1,0 +1,1 @@
+Functional requirements specify observable system behavior. A library borrower can renew a loan before its due date. A quality requirement can constrain response time for that action. Acceptance criteria describe measurable outcomes for verifying the behavior.

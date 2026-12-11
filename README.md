@@ -80,3 +80,5 @@ Real generation sends extracted text to OpenAI. Documents and generated sets are
 Backend integration, academic prompt design, frontend development, QA, documentation and presentation preparation.
 
 Released under the MIT License.
+
+The browser tests generate their password-protected synthetic PDF locally. Before running npm run e2e, install the test helper with `python -m pip install reportlab==4.4.3`.

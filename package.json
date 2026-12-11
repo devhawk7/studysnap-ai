@@ -1,0 +1,58 @@
+{
+  "name": "studysnap-ai",
+  "version": "1.0.0",
+  "description": "Source-grounded summaries, flashcards and quizzes for active recall.",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "pree2e": "python scripts/make-password-fixture.py",
+    "e2e": "playwright test",
+    "postinstall": "node scripts/sync-pdf.mjs",
+    "format": "prettier --write .",
+    "demo:export": "node scripts/export-demo.mjs"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@radix-ui/react-slot": "^1.5.3",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "framer-motion": "^15.0.2",
+    "geist": "^1.9.2",
+    "js-tiktoken": "^1.0.21",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.89.0",
+    "next": "^16.5.1",
+    "openai": "^7.71.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "prettier": "^3.10.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

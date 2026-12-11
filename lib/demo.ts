@@ -1,0 +1,170 @@
+import type { Study, Segment } from "./schema";
+const rows = [
+  [
+    "Supervised learning",
+    "What makes a learning task supervised?",
+    "Each training example pairs features with a known target.",
+    "Pairs of features and known targets",
+    "Only unlabeled observations",
+    "Only model predictions",
+    "Only cluster identifiers",
+    "Learning tasks",
+  ],
+  [
+    "Classification",
+    "What kind of output does a classifier predict?",
+    "Classification predicts a discrete category, such as spam or legitimate mail.",
+    "A discrete category",
+    "A continuous measurement",
+    "A learning rate",
+    "The sample mean",
+    "Learning tasks",
+  ],
+  [
+    "Regression",
+    "Which task suits predicting tomorrow’s temperature?",
+    "Regression predicts a numerical value on a continuous scale.",
+    "Regression",
+    "Binary classification",
+    "Clustering",
+    "Label encoding",
+    "Learning tasks",
+  ],
+  [
+    "Features",
+    "What information is available to a model at prediction time?",
+    "Features are measured input attributes available when a prediction is made.",
+    "Input features",
+    "The withheld target",
+    "The test score",
+    "The residual error",
+    "Data preparation",
+  ],
+  [
+    "Training set",
+    "Which split is used to fit model parameters?",
+    "The training set supplies examples used to estimate model parameters.",
+    "The training set",
+    "The validation set",
+    "The held-out test set",
+    "A final score report",
+    "Evaluation",
+  ],
+  [
+    "Validation set",
+    "How should you choose between two values of a hyperparameter?",
+    "Compare validation performance to select hyperparameters while reserving test data for final evaluation.",
+    "Compare validation performance",
+    "Select the highest test score",
+    "Read the test labels first",
+    "Always choose the larger value",
+    "Evaluation",
+  ],
+  [
+    "Test set",
+    "When should the held-out test set be used?",
+    "Use the test set after model selection to estimate performance on unseen examples.",
+    "After model selection",
+    "During every parameter update",
+    "To select every hyperparameter",
+    "Before splitting the data",
+    "Evaluation",
+  ],
+  [
+    "Overfitting",
+    "Training error falls while validation error rises. What does this suggest?",
+    "Overfitting occurs when the model learns details of training data that fail to generalize.",
+    "Overfitting",
+    "Perfect generalization",
+    "A missing target definition",
+    "An empty training set",
+    "Generalization",
+  ],
+  [
+    "Data leakage",
+    "Why fit a scaler only on the training split?",
+    "Fitting a scaler before splitting lets held-out observations influence training statistics, causing data leakage.",
+    "To prevent data leakage",
+    "To increase the test size",
+    "To remove every outlier",
+    "To convert labels into features",
+    "Data preparation",
+  ],
+  [
+    "Accuracy",
+    "A model classifies 18 of 20 examples correctly. What is its accuracy?",
+    "Accuracy is correct predictions divided by total predictions. With 18 correct out of 20, accuracy is 90%.",
+    "90%",
+    "18%",
+    "10%",
+    "20%",
+    "Evaluation",
+  ],
+];
+export const sampleSegments: Segment[] = rows.map((r, i) => ({
+  ref: "Paragraph " + (i + 1),
+  text: r[2],
+}));
+const reference = (i: number) => ({
+  label: sampleSegments[i].ref,
+  excerpt: rows[i][2],
+});
+export const sample: Study = {
+  status: "ok",
+  title: "Foundations of machine learning",
+  subject: "Machine learning",
+  language: "English",
+  overview:
+    "Supervised models learn a mapping from input features to known targets. The output determines whether the task is classification or regression. Separate training, validation and test data to measure how well the model generalizes.",
+  keyTakeaways: [
+    "Match the learning task to the target type.",
+    "Keep training, validation and test data separate.",
+    "Use validation trends to recognize overfitting.",
+  ],
+  concepts: rows.map((r, i) => ({
+    id: "term-" + i,
+    term: r[0],
+    definition: r[2],
+    example:
+      i === 9 ? "18 correct predictions out of 20 gives 90% accuracy." : null,
+    sourceReference: reference(i),
+  })),
+  formulas: ["$\\mathrm{Accuracy}=\\frac{\\mathrm{correct}}{\\mathrm{total}}$"],
+  examples: [
+    "Classifying spam predicts a discrete label. Predicting temperature produces a continuous value.",
+  ],
+  misconceptions: [
+    "A test set used for tuning no longer provides an independent final evaluation.",
+  ],
+  examChecklist: [
+    "Distinguish classification from regression.",
+    "Explain the three dataset splits.",
+    "Recognize overfitting and leakage.",
+    "Calculate accuracy from counts.",
+  ],
+  sourceReferences: rows.map((_, i) => reference(i)),
+  warnings: [],
+  flashcards: rows.map((r, i) => ({
+    id: "fc-" + i,
+    question: r[1],
+    answer: r[3],
+    explanation: r[2],
+    difficulty: i > 6 ? "Medium" : "Easy",
+    sourceReference: reference(i),
+  })),
+  quiz: rows.map((r, i) => {
+    const options = r.slice(3, 7);
+    const index = i % 4;
+    options.unshift(...options.splice(4 - index, index));
+    return {
+      id: "q-" + i,
+      question: r[1],
+      options,
+      correctAnswerIndex: index,
+      explanation: r[2],
+      difficulty: i > 6 ? "Medium" : "Easy",
+      topic: r[7],
+      sourceReference: reference(i),
+    };
+  }),
+};

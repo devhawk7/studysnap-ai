@@ -1,0 +1,1 @@
+An embedded timer counts clock pulses. Its prescaler divides the input frequency. When an up-counter rolls over its programmed limit, an update event can trigger an interrupt.

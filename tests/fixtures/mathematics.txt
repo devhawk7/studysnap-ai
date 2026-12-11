@@ -1,0 +1,1 @@
+For a discrete random variable, expected value is the sum of each possible value multiplied by its probability. A fair four-sided die has outcomes 1, 2, 3 and 4, each with probability one quarter. Its expected value is 2.5.

@@ -1,0 +1,5 @@
+# Generation design
+
+Version the tutor instructions in lib/prompts/tutor.ts. Server-validated preferences are appended to the trusted instruction. The numbered passages travel as JSON in a separate user message. No agent tools, URLs, file access or executable actions are available to the model.
+The official SDK requests a JSON schema derived from the selected Zod schema. The application checks completion reason, refusal, field types, option uniqueness, index bounds, question uniqueness, IDs, requested counts and exact source labels. Normalized excerpt text must occur in its cited segment. A structured insufficient-content result becomes an actionable error.
+Long documents use ordered extractive compression. Every chunk must maintain passage coverage and verbatim evidence. This can lose nuance. Source citations and validation enable inspection, but semantic correctness and a distractor's plausibility still need human review. Use the included fixtures to compare summaries with lecture content. Render formulas with KaTeX in trust-disabled mode.

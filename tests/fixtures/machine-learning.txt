@@ -1,0 +1,1 @@
+Supervised classification predicts a discrete label. Regression predicts a continuous value. Validation data supports model selection. Test data estimates performance after model selection.
