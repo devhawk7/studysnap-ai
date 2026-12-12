@@ -134,3 +134,23 @@ test("keeps original page labels and unlocks PDFs locally", async ({
   expect(bodies[1]).not.toContain("fixture-only");
   expect(JSON.parse(bodies[1]).segments[0].text).toContain("synthetic");
 });
+test("keeps selectable text and recognizes dark screenshots on the same slide", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start Studying" }).click();
+  await page.getByRole("button", { name: "Upload PDF" }).click();
+  await page
+    .getByLabel("Lecture PDF")
+    .setInputFiles("tests/fixtures/mixed.pdf");
+  await page.route("**/api/study/generate", (r) =>
+    r.fulfill({
+      status: 503,
+      json: { error: r.request().postDataJSON().segments[0].text },
+    }),
+  );
+  await page.getByRole("button", { name: "Generate study set" }).click();
+  const captured = page.locator(".error[role=alert]");
+  await expect(captured).toContainText("process sequence data");
+  await expect(captured).toContainText(/carries memory/i);
+});

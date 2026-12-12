@@ -214,9 +214,8 @@ export default function InputForm({
               Used only on this device.
             </details>
             <p>
-              Automatic mode reads scanned pages when little text is available.
-              For images with captions, choose Scan every page. Check formulas
-              and diagrams against the PDF.
+              Automatic mode checks sparse pages and large images for text.
+              Check formulas and diagrams against the original PDF.
             </p>
           </>
         )}

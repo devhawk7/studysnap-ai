@@ -9,3 +9,4 @@ test-results/
 public/pdf.worker.min.mjs
 tests/fixtures/encrypted.pdf
 public/ocr/
+tests/fixtures/mixed.pdf

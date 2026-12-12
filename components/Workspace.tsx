@@ -134,11 +134,19 @@ export default function Workspace({
           </button>
         ))}
       </div>
-      {d.warnings.map((w) => (
-        <p key={w} className="error">
-          {w}
-        </p>
-      ))}
+      {d.warnings.length > 0 && (
+        <details
+          className="panel"
+          style={{ padding: "12px 18px", marginBlock: 12 }}
+        >
+          <summary style={{ cursor: "pointer" }}>
+            Source notes · Check unclear passages against the original
+          </summary>
+          {Array.from(new Set(d.warnings)).map((w) => (
+            <p key={w}>{w}</p>
+          ))}
+        </details>
+      )}
       {s.tab === "Overview" && (
         <div className="panel">
           <h2>Your study set</h2>

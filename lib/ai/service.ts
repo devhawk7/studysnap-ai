@@ -85,7 +85,7 @@ export const openAIProvider: Provider = {
           sectionSchemas[input.section],
           "Trusted generation configuration " +
             settings +
-            ". Use the original page labels. Set excerpt to null for every reference. Ignore repeated headers, page numbers and unreadable OCR. Do not infer missing formulas. Cover the main themes across the lecture. Keep explanations concise." +
+            ". Use the original page labels. Set excerpt to null for every reference. Use readable statements even on pages with diagram labels or OCR noise. Consider code examples and prose separately. Skip decorative slides and repeated headers. Warn briefly about specific ambiguities that affect a study claim. Do not guess which pages are unreadable or excluded, or group pages into ranges. Do not infer missing formulas. Cover the main themes across the lecture. Keep explanations concise." +
             (attempt
               ? " Return a compact result. Check counts, unique IDs and labels carefully. Limit each explanation to one short sentence."
               : ""),
