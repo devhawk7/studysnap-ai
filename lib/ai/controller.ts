@@ -126,6 +126,22 @@ export async function handle(req: Request, partial = false) {
     if (req.signal.aborted) return response("Request cancelled.", 499);
     if (e instanceof Error && e.message.startsWith("Insufficient educational"))
       return response(e.message, 422);
+    const providerError = e as {
+      name?: string;
+      message?: string;
+      status?: number;
+      code?: string;
+      type?: string;
+      request_id?: string;
+    };
+    console.error("Study generation failed", {
+      name: providerError?.name,
+      message: providerError?.message,
+      status: providerError?.status,
+      code: providerError?.code,
+      type: providerError?.type,
+      requestId: providerError?.request_id,
+    });
     return response(
       "Generation failed validation or the provider is unavailable. Retry or shorten the source.",
       502,
