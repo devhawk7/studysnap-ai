@@ -78,7 +78,7 @@ it("handles provider timeouts", async () => {
 it.each([
   {},
   { choices: [{ finish_reason: "length", message: {} }] },
-  { choices: [{ finish_reason: "stop", message: { refusal: "Refused" } }] },
+
   reply({ status: "ok" }),
 ])("handles invalid provider output", async (payload) => {
   create.mockResolvedValue(payload);
@@ -89,4 +89,26 @@ it("reports rate limiting", async () => {
   create.mockResolvedValue(reply(sample));
   await post();
   expect((await post()).status).toBe(429);
+});
+it("does not retry a refusal", async () => {
+  create.mockResolvedValue({
+    choices: [{ finish_reason: "stop", message: { refusal: "Refused" } }],
+  });
+  expect((await post()).status).toBe(422);
+  expect(create).toHaveBeenCalledTimes(1);
+});
+it("retries a truncated result once and preserves every original source label", async () => {
+  const segments = [
+    ...sampleSegments,
+    { ref: "Page 66", text: "lecture material ".repeat(3500).trim() },
+  ];
+  create
+    .mockResolvedValueOnce({
+      choices: [{ finish_reason: "length", message: {} }],
+    })
+    .mockResolvedValueOnce(reply(sample));
+  expect((await post({ ...body, segments })).status).toBe(200);
+  expect(create).toHaveBeenCalledTimes(2);
+  for (const [config] of create.mock.calls)
+    expect(JSON.parse(config.messages[1].content)).toEqual(segments);
 });

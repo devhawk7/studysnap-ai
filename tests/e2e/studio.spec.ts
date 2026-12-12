@@ -93,12 +93,44 @@ for (const fixture of ["lecture", "empty", "scanned", "encrypted"])
     });
     await page.getByRole("button", { name: "Generate study set" }).click();
     await expect(page.locator(".error[role=alert]")).toContainText(
-      fixture === "lecture"
+      fixture === "lecture" || fixture === "scanned"
         ? "Captured source"
         : fixture === "encrypted"
           ? /password|encrypted/i
           : /OCR/,
     );
+    if (fixture === "scanned")
+      expect(JSON.stringify(extracted)).toMatch(/lecture/i);
     if (fixture === "lecture")
       expect(extracted).toMatchObject([{ ref: "Page 1" }, { ref: "Page 2" }]);
   });
+test("keeps original page labels and unlocks PDFs locally", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start Studying" }).click();
+  await page.getByRole("button", { name: "Upload PDF" }).click();
+  const bodies: string[] = [];
+  await page.route("**/api/study/generate", (r) => {
+    bodies.push(r.request().postData() || "");
+    return r.fulfill({ status: 503, json: { error: "Captured source" } });
+  });
+  await page
+    .getByLabel("Lecture PDF")
+    .setInputFiles("tests/fixtures/lecture.pdf");
+  await page.getByPlaceholder("All pages or 1-20").fill("2");
+  const generate = page.getByRole("button", { name: "Generate study set" });
+  await generate.click();
+  await expect.poll(() => bodies.length).toBe(1);
+  expect(JSON.parse(bodies[0]).segments).toMatchObject([{ ref: "Page 2" }]);
+  await page.getByRole("button", { name: "Dismiss", exact: true }).click();
+  await page
+    .getByLabel("Lecture PDF")
+    .setInputFiles("tests/fixtures/encrypted.pdf");
+  await page.getByText("Password-protected PDF", { exact: true }).click();
+  await page.getByLabel("PDF password", { exact: true }).fill("fixture-only");
+  await generate.click();
+  await expect.poll(() => bodies.length).toBe(2);
+  expect(bodies[1]).not.toContain("fixture-only");
+  expect(JSON.parse(bodies[1]).segments[0].text).toContain("synthetic");
+});

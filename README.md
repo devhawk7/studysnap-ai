@@ -17,7 +17,7 @@ Open the address printed by Next.js and choose **Try Demo**. For live generation
 
 ## Student workflow
 
-1. Paste lecture text, use clipboard input, or drop a PDF up to 10 MB. Set the output language, summary length, item counts and difficulty.
+1. Paste lecture text, use clipboard input, or drop a PDF within the displayed size limit. Set the output language, summary length, item counts and difficulty.
 2. Generate a set, open the summary, inspect concepts and references, and copy or export the material.
 3. Flip flashcards, shuffle them, rate recall, and practice the review deck.
 4. Take a practice quiz for immediate explanations, or use a timed or untimed exam. Submit for deterministic scoring, topic-level results and targeted retries.
@@ -43,7 +43,7 @@ Next.js App Router, React, strict TypeScript, Tailwind, a local shadcn-style but
 | ------------------------------------------------ | --------------------------------------------------------------- |
 | OPENAI_API_KEY                                   | Server-only live API credential                                 |
 | OPENAI_MODEL                                     | gpt-5.4-mini, configurable structured-output-capable chat model |
-| MAX_PDF_SIZE_MB                                  | 10, lower values permitted                                      |
+| MAX_PDF_SIZE_MB                                  | 50 by default, configurable from 1 to 100                                      |
 | MAX_INPUT_TOKENS                                 | 24000, token budget for serialized source passages              |
 | MAX_OUTPUT_TOKENS                                | 16000, maximum output tokens per final call                     |
 | RATE_LIMIT_REQUESTS                              | 8 requests per client per ten minutes                           |
@@ -52,7 +52,7 @@ Next.js App Router, React, strict TypeScript, Tailwind, a local shadcn-style but
 
 ## Cost
 
-At standard GPT-5.4 mini rates of $0.75 per million uncached input tokens and $4.50 per million output tokens, an example request using 6,000 input tokens including instructions and schema, and 4,000 billed output tokens, costs **$0.0225**. One hundred such requests cost about $2.25. This is an estimate. Long documents add extraction calls, retries and regeneration are separately billed, and actual token counts vary. Demo and mocked tests incur no model usage. [OpenAI model pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+At standard GPT-5.4 mini rates of $0.75 per million uncached input tokens and $4.50 per million output tokens, an example request using 6,000 input tokens including instructions and schema, and 4,000 billed output tokens, costs **$0.0225**. One hundred such requests cost about $2.25. This is an estimate. An incomplete or invalid result can trigger one additional paid request. Retries and regeneration are separately billed, and actual token counts vary. Demo and mocked tests incur no model usage. [OpenAI model pricing](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
 
 ## Architecture, endpoints and deployment
 
@@ -73,7 +73,7 @@ See [test coverage](docs/TESTING.md) and the [four-minute presentation script](d
 
 ## Privacy, limits and future work
 
-Real generation sends extracted text to OpenAI. Documents and generated sets are stored in this browser's local storage. Delete a session from history on shared devices. Server code avoids logging lecture text or credentials. Invalid documents, unsupported counts, API refusal, timeouts and missing configuration surface as errors. Browser storage quotas vary. Use export before clearing browser data. The full application requires an initial page load before offline demo use. Scanned PDFs require external OCR. Mixed image/text pages and columns may require manual source review. Source checking verifies references and snippets, while academic correctness still requires review. Exam answers reside in client state, suitable for self-study. Future improvements include OCR, lecturer-verified evaluation sets, semantic duplication checks and spaced-repetition scheduling.
+Real generation sends extracted text to OpenAI. Documents and generated sets are stored in this browser's local storage. Delete a session from history on shared devices. Server code avoids logging lecture text or credentials. Invalid documents, unsupported counts, API refusal, timeouts and missing configuration surface as errors. Browser storage quotas vary. Use export before clearing browser data. The full application requires an initial page load before offline demo use. The browser recognizes scans locally in English, Russian and Latin-script Uzbek. Choose a page range for large documents. Passwords stay local. Mixed image/text pages and columns may require manual source review. Source checking verifies references and snippets, while academic correctness still requires review. Exam answers reside in client state, suitable for self-study. Future improvements include lecturer-verified evaluation sets, semantic duplication checks and spaced-repetition scheduling.
 
 ## Team contributions
 

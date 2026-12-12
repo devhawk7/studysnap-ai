@@ -187,7 +187,7 @@ export default function Landing({
             [
               FileText,
               "Bring your material",
-              "Upload a text-based PDF or paste the lecture.",
+              "Upload a PDF, including scanned pages, or paste the lecture.",
             ],
             [
               Sparkles,
@@ -214,7 +214,10 @@ export default function Landing({
       <section id="team">
         <span className="eyebrow">PROJECT TEAM</span>
         <h2>Team contributions</h2>
-        <p>API integration, prompt engineering, interface design, testing, and documentation.</p>
+        <p>
+          API integration, prompt engineering, interface design, testing, and
+          documentation.
+        </p>
       </section>
     </>
   );

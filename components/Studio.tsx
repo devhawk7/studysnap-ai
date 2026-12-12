@@ -104,7 +104,10 @@ export default function Studio({
     nav("workspace");
   }
   async function run(
-    read: (signal: AbortSignal) => Promise<Segment[]>,
+    read: (
+      signal: AbortSignal,
+      progress: (message: string) => void,
+    ) => Promise<Segment[]>,
     source: string,
     prefs: Pref,
     section: "all" | "summary" | "quiz" | "flashcards" = "all",
@@ -114,10 +117,11 @@ export default function Studio({
     retry.current = () => void run(read, source, prefs, section);
     const ac = new AbortController();
     controller.current = ac;
-    const timer = setTimeout(() => ac.abort("timeout"), 175000);
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       setStage("Reading your source");
-      const segments = await read(ac.signal);
+      const segments = await read(ac.signal, setStage);
+      timer = setTimeout(() => ac.abort("timeout"), 175000);
       ac.signal.throwIfAborted();
       setStage(
         section === "all"
@@ -134,7 +138,11 @@ export default function Studio({
           signal: ac.signal,
         },
       );
-      const json = await res.json();
+      const json = await res.json().catch(() => {
+        throw Error(
+          "The server interrupted generation. Try a smaller page range.",
+        );
+      });
       if (!res.ok) throw Error(json.error || "Request failed");
       const result = validateResult(json.data, input);
       if (section === "all")

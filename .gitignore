@@ -8,3 +8,4 @@ test-results/
 .vercel/
 public/pdf.worker.min.mjs
 tests/fixtures/encrypted.pdf
+public/ocr/

@@ -91,7 +91,7 @@ export async function handle(req: Request, partial = false) {
       Number(process.env.MAX_INPUT_TOKENS || 24000)
   )
     return response(
-      "Source exceeds the input budget. Split it into chapters.",
+      "Source exceeds the input budget. Select a smaller PDF page range or shorten the notes.",
       413,
     );
   if (new Set(input.segments.map((x) => x.ref)).size !== input.segments.length)
@@ -142,8 +142,28 @@ export async function handle(req: Request, partial = false) {
       type: providerError?.type,
       requestId: providerError?.request_id,
     });
+    if (providerError.message === "Incomplete provider response")
+      return response(
+        "The model could not finish this set. Choose a short summary and 5 cards and questions, or select a page range.",
+        502,
+      );
+    if (providerError.message === "Provider declined this material")
+      return response(
+        "The model declined this source. Choose different material.",
+        422,
+      );
+    if (providerError.status === 429)
+      return response(
+        "The model provider is at its usage limit. Please try again later.",
+        429,
+      );
+    if (providerError.status)
+      return response(
+        "The model provider is unavailable. Please try again later.",
+        502,
+      );
     return response(
-      "Generation failed validation or the provider is unavailable. Retry or shorten the source.",
+      "The generated answers did not pass the source checks. Try fewer questions or a smaller page range.",
       502,
     );
   }

@@ -45,8 +45,9 @@ export const openAIProvider: Provider = {
   async run(input, signal) {
     const client = new OpenAI({ maxRetries: 0, timeout: 85000 });
     const model = process.env.OPENAI_MODEL || "gpt-5.4-mini";
-    const groups = chunks(input.segments);
-    let material = input.segments;
+    // Send original passages directly. A model-written digest can omit sparse
+    // slides, alter quotes and exhaust a second output budget.
+    const material = input.segments;
     const call = async (
       schema: z.ZodType,
       instruction: string,
@@ -65,47 +66,49 @@ export const openAIProvider: Provider = {
         },
         { signal },
       );
-      const c = reply.choices[0];
-      if (
-        !c ||
-        c.finish_reason !== "stop" ||
-        c.message.refusal ||
-        !c.message.content
-      )
+      const c = reply.choices?.[0];
+      if (c?.message?.refusal || c?.finish_reason === "content_filter")
+        throw Error("Provider declined this material");
+      if (!c || c.finish_reason !== "stop" || !c.message.content)
         throw Error("Incomplete provider response");
       return schema.parse(JSON.parse(c.message.content));
     };
     const cap = Number(process.env.MAX_OUTPUT_TOKENS || 16000);
-    if (groups.length > 1) {
-      material = [];
-      const digest = z.object({
-        passages: z.array(z.object({ ref: z.string(), text: z.string() })),
-      });
-      for (const group of groups) {
-        const d = (await call(
-          digest,
-          "Extract the important facts, examples and formulas for each supplied label. Preserve original order and return verbatim excerpts with original labels.",
-          group,
-          Math.min(3200, cap),
-        )) as { passages: Segment[] };
-        for (const s of group)
-          if (!d.passages.some((p) => p.ref === s.ref && p.text.trim()))
-            throw Error("Incomplete chapter coverage");
-        for (const p of d.passages) {
-          if (!group.some((s) => s.ref === p.ref && s.text.includes(p.text)))
-            throw Error("Unverified extract");
-          material.push(p);
-        }
+    const settings = JSON.stringify({
+      ...input.preferences,
+      section: input.section,
+    });
+    for (let attempt = 0; ; attempt++) {
+      signal.throwIfAborted();
+      try {
+        const data = await call(
+          sectionSchemas[input.section],
+          "Trusted generation configuration " +
+            settings +
+            ". Use the original page labels. Set excerpt to null for every reference. Ignore repeated headers, page numbers and unreadable OCR. Do not infer missing formulas. Cover the main themes across the lecture. Keep explanations concise." +
+            (attempt
+              ? " Return a compact result. Check counts, unique IDs and labels carefully. Limit each explanation to one short sentence."
+              : ""),
+          material,
+          cap,
+        );
+        return validateResult(data, input);
+      } catch (e) {
+        if (
+          attempt ||
+          signal.aborted ||
+          !(e instanceof Error) ||
+          !(
+            e instanceof z.ZodError ||
+            e instanceof SyntaxError ||
+            /^(Incomplete provider response|Invalid source reference|Invalid study item|Invalid answer options|Duplicate study IDs|Empty summary|Empty educational)/.test(
+              e.message,
+            )
+          )
+        )
+          throw e;
       }
     }
-    return call(
-      sectionSchemas[input.section],
-      "Trusted generation configuration " +
-        JSON.stringify({ ...input.preferences, section: input.section }) +
-        ". Use empty nullable excerpts or verbatim text.",
-      material,
-      cap,
-    );
   },
 };
 export async function generate(

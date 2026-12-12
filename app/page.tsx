@@ -5,7 +5,7 @@ export default function Page() {
       demoEnabled={process.env.DEMO_MODE_ENABLED !== "false"}
       pdfLimit={Math.max(
         1,
-        Math.min(10, Number(process.env.MAX_PDF_SIZE_MB) || 10),
+        Math.min(100, Number(process.env.MAX_PDF_SIZE_MB) || 50),
       )}
     />
   );

@@ -1,7 +1,15 @@
 import next from "eslint-config-next/core-web-vitals";
 const config = [
   ...next,
-  { ignores: [".next/**", "public/*.mjs", "test-results/**", "next-env.d.ts"] },
+  {
+    ignores: [
+      ".next/**",
+      "public/*.mjs",
+      "public/ocr/**",
+      "test-results/**",
+      "next-env.d.ts",
+    ],
+  },
   { rules: { "react-hooks/set-state-in-effect": "off" } },
 ];
 
