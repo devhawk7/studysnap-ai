@@ -12,6 +12,14 @@ let remote: Ratelimit | undefined;
 const local = new Map<string, { n: number; end: number }>();
 async function allowed(req: Request) {
   const max = Number(process.env.RATE_LIMIT_REQUESTS || 8);
+  const redisUrl =
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.STUDYSNAP_RATE_LIMITER_KV_REST_API_URL ||
+    process.env.KV_REST_API_URL;
+  const redisToken =
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.STUDYSNAP_RATE_LIMITER_KV_REST_API_TOKEN ||
+    process.env.KV_REST_API_TOKEN;
   const k = createHash("sha256")
     .update(
       process.env.VERCEL
@@ -20,12 +28,9 @@ async function allowed(req: Request) {
         : "local",
     )
     .digest("hex");
-  if (
-    process.env.UPSTASH_REDIS_REST_URL &&
-    process.env.UPSTASH_REDIS_REST_TOKEN
-  ) {
+  if (redisUrl && redisToken) {
     remote ??= new Ratelimit({
-      redis: Redis.fromEnv(),
+      redis: new Redis({ url: redisUrl, token: redisToken }),
       limiter: Ratelimit.fixedWindow(max, "10 m"),
       prefix: "studysnap",
     });
